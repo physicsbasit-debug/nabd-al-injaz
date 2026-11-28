@@ -164,3 +164,16 @@ test('الرئيسية تعرض الموجز وحده مع تذكير النسخ
   await page.reload();
   await expect(page.locator('.brief-tips')).not.toContainText('نسخة احتياطية');
 });
+
+test('بطاقة «ابدأ من هنا» تقود إلى استيراد الجدول وتختفي بعد وجوده', async ({ page }) => {
+  await page.goto('/');
+  const start = page.getByRole('note').filter({ hasText: 'ابدأ من هنا' });
+  await expect(start).toBeVisible();
+  await start.getByRole('button', { name: 'استيراد جدول المعلمين' }).click();
+  await expect(page.getByRole('heading', { name: 'الجداول والاحتياط', level: 1 })).toBeVisible();
+  await page.evaluate(() => localStorage.setItem('nabd-al-injaz:schedules:v1', JSON.stringify({ teachers: ['أحمد'], lessons: [], verifiedDays: [] })));
+  await page.reload();
+  if (test.info().project.name === 'phone') await page.getByRole('button', { name: /عرض الأقسام/ }).click();
+  await page.getByRole('navigation', { name: test.info().project.name === 'phone' ? 'أقسام الهاتف' : 'الأقسام الرئيسية' }).getByRole('button', { name: 'الرئيسية', exact: true }).click();
+  await expect(page.getByRole('note').filter({ hasText: 'ابدأ من هنا' })).toHaveCount(0);
+});
