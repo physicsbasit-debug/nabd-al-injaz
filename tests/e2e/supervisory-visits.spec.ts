@@ -53,7 +53,7 @@ test('links a visit to a plan, preserves evidence and safely handles old or dama
   await expect(teacherFollowup.locator('li').filter({ hasText: 'معلم تجريبي' })).toContainText('تمت الزيارة');
   await expect(teacherFollowup.locator('li').filter({ hasText: 'معلم ثان تجريبي' })).toContainText('لم تُسجّل زيارة منفذة');
   await visits.locator('details.short-test-item').filter({ hasText: 'معلم تجريبي' }).locator('summary').click();
-  await expect(visits.locator('details').getByText('خطة تجريبية', { exact: false })).toBeVisible();
+  await expect(visits.locator('details.short-test-item').getByText('خطة تجريبية', { exact: false })).toBeVisible();
   await visits.getByLabel('المعلم', { exact: true }).fill('مسودة أخرى');
   page.once('dialog', dialog => dialog.dismiss());
   await visits.getByRole('button', { name: 'تعديل الزيارة' }).click();
@@ -195,4 +195,14 @@ test('tracks an unvisited teacher without a date and retains older saved notes w
   expect(oldRecord.improvements).toBe('ملاحظة قديمة');
   expect(oldRecord.recommendations).toBe('توصية محفوظة');
   expect(oldRecord.documentation).toBe('توثيق جديد');
+});
+
+test('نموذج الزيارة يعرض الأساسيات ويطوي تفاصيل الحصة', async ({ page }, info) => {
+  await page.goto('/');
+  if (info.project.name === 'phone') await page.getByRole('button', { name: /عرض الأقسام/ }).click();
+  await page.getByRole('navigation', { name: info.project.name === 'phone' ? 'أقسام الهاتف' : 'الأقسام الرئيسية' }).getByRole('button', { name: 'الزيارات الإشرافية', exact: true }).click();
+  await expect(page.getByLabel('المعلم', { exact: true })).toBeVisible();
+  await expect(page.getByLabel('موضوع الدرس')).toBeHidden();
+  await page.getByText('تفاصيل الحصة والربط بالخطة (اختياري)').click();
+  await expect(page.getByLabel('موضوع الدرس')).toBeVisible();
 });

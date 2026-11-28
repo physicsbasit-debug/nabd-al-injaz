@@ -171,19 +171,24 @@ export default function SupervisoryVisits({ plans, requestedLink, onLinkHandled,
       <label>تاريخ الزيارة<input type="date" value={form.date} onChange={e => change('date', e.target.value)} /><small>يلزم عند تسجيل زيارة تمت.</small></label>
       <label>أسلوب الإشراف<select value={form.method ?? ''} onChange={e => change('method', (e.target.value || undefined) as VisitMethod | undefined)}><option value="">غير محدد</option>{VISIT_METHODS.map(method => <option key={method}>{method}</option>)}</select><small>أي أسلوب غير «زيارة صفية» يُحتسب تنويعًا لأساليب الإشراف.</small></label>
       <label>حالة الزيارة<select value={form.status} onChange={e => change('status', e.target.value as Form['status'])}><option value="planned">لم تُسجّل كمنفذة</option><option value="completed">تمت الزيارة</option></select></label>
-      <label>المادة<select value={form.subject} onChange={e => change('subject', e.target.value)}><option value="">غير محددة</option>{VISIT_SUBJECTS.map(subject => <option key={subject}>{subject}</option>)}</select></label>
-      <label>الصف<select value={form.grade} onChange={e => change('grade', e.target.value)}><option value="">غير محدد</option><option value="8">الثامن</option><option value="9">التاسع</option><option value="10">العاشر</option></select></label>
-      <label>الشعبة<input value={form.section ?? ''} maxLength={100} onChange={e => change('section', e.target.value)} /></label>
-      <label>الحصة<select value={form.period} onChange={e => change('period', e.target.value)}><option value="">غير محددة</option>{[1, 2, 3, 4, 5, 6, 7].map(n => <option key={n} value={String(n)}>{n}</option>)}</select></label>
-      <label className="short-test-notes">موضوع الدرس<input value={form.lesson} maxLength={300} onChange={e => change('lesson', e.target.value)} /></label>
       {(['strengthIndicators', 'priorityIndicators'] as const).map(key => (
         <fieldset className="short-test-notes visit-tags" key={key}>
           <legend>{key === 'strengthIndicators' ? 'مؤشرات ظهرت جانب قوة' : 'مؤشرات أولوية للتطوير'}</legend>
           {PERFORMANCE_INDICATORS.map(tag => <label key={tag} className="visit-tag"><input type="checkbox" checked={(form[key] ?? []).includes(tag)} onChange={() => toggleTag(key, tag)} />{tag}</label>)}
         </fieldset>
       ))}
-      <label className="short-test-notes">النشاط المرتبط من الخطة<select value={linkValue} onChange={e => { const option = options.find(({ plan, activity }) => JSON.stringify([plan.id, activity.id]) === e.target.value); setForm(current => ({ ...current, planId: option?.plan.id ?? '', activityId: option?.activity.id ?? '' })); }}><option value="">زيارة مستقلة — دون ربط بخطة</option>{linkValue && !knownLink && <option value={linkValue}>النشاط المرتبط سابقًا غير متاح حاليًا</option>}{options.map(({ plan, activity }) => <option key={JSON.stringify([plan.id, activity.id])} value={JSON.stringify([plan.id, activity.id])}>{plan.title} — {activity.title}</option>)}</select></label>
       <label className="short-test-notes">ملاحظة التوثيق<textarea value={form.documentation ?? ''} maxLength={4000} onChange={e => change('documentation', e.target.value)} /></label>
+      <details className="short-test-notes visit-more" open={!!(form.subject || form.grade || form.section || form.period || form.lesson || linkValue) || undefined}>
+        <summary>تفاصيل الحصة والربط بالخطة (اختياري)</summary>
+        <div className="visit-more-fields">
+        <label>المادة<select value={form.subject} onChange={e => change('subject', e.target.value)}><option value="">غير محددة</option>{VISIT_SUBJECTS.map(subject => <option key={subject}>{subject}</option>)}</select></label>
+        <label>الصف<select value={form.grade} onChange={e => change('grade', e.target.value)}><option value="">غير محدد</option><option value="8">الثامن</option><option value="9">التاسع</option><option value="10">العاشر</option></select></label>
+        <label>الشعبة<input value={form.section ?? ''} maxLength={100} onChange={e => change('section', e.target.value)} /></label>
+        <label>الحصة<select value={form.period} onChange={e => change('period', e.target.value)}><option value="">غير محددة</option>{[1, 2, 3, 4, 5, 6, 7].map(n => <option key={n} value={String(n)}>{n}</option>)}</select></label>
+        <label className="short-test-notes">موضوع الدرس<input value={form.lesson} maxLength={300} onChange={e => change('lesson', e.target.value)} /></label>
+        <label className="short-test-notes">النشاط المرتبط من الخطة<select value={linkValue} onChange={e => { const option = options.find(({ plan, activity }) => JSON.stringify([plan.id, activity.id]) === e.target.value); setForm(current => ({ ...current, planId: option?.plan.id ?? '', activityId: option?.activity.id ?? '' })); }}><option value="">زيارة مستقلة — دون ربط بخطة</option>{linkValue && !knownLink && <option value={linkValue}>النشاط المرتبط سابقًا غير متاح حاليًا</option>}{options.map(({ plan, activity }) => <option key={JSON.stringify([plan.id, activity.id])} value={JSON.stringify([plan.id, activity.id])}>{plan.title} — {activity.title}</option>)}</select></label>
+        </div>
+      </details>
     </fieldset>
     <div className="visit-actions"><button type="button" disabled={!ready || busy} onClick={() => void save()}>{editing ? 'حفظ التعديل' : 'حفظ الزيارة'}</button>{editing && <button type="button" disabled={busy} onClick={() => { if (!canReplaceDraft()) return; setEditing(null); setForm(emptySupervisoryVisitForm()); setMessage(''); }}>إلغاء التعديل</button>}</div>
     {message && <p role="status">{message}</p>}

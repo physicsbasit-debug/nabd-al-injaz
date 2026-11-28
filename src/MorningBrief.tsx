@@ -11,6 +11,7 @@ import { buildRoutine, markRoutine, readRoutineStore, unmarkRoutine, writeRoutin
 import { BACKUP_REMINDER_DAYS, daysSinceBackup } from './backup-reminder';
 import QuickCapture from './QuickCapture';
 import { backupToDrive, isDriveLinked } from './drive-auth';
+import { readSchedule } from './schedule-model';
 import './morning-brief.css';
 
 type Props = { tasks: Task[]; plans: Plan[]; navigate: (section: string, planId?: string, activityId?: string) => void; onAddTask?: (task: Task) => void };
@@ -198,6 +199,12 @@ export default function MorningBrief({ tasks, plans, navigate, onAddTask }: Prop
         )}
         {captured && !capturing && <p role="status" className="brief-captured">{captured}</p>}
       </div>
+      {!readSchedule().teachers.length && (
+        <div className="brief-start" role="note">
+          <p><strong>ابدأ من هنا:</strong> استورد جدول المعلمين مرة واحدة؛ منه تُبنى ملفات المعلمين والاحتياط والمتابعة تلقائيًا.</p>
+          <button type="button" className="brief-primary" onClick={() => navigate('الجداول والاحتياط')}>استيراد جدول المعلمين</button>
+        </div>
+      )}
       {capturing && (
         <QuickCapture
           today={today}
