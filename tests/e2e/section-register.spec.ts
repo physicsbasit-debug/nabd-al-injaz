@@ -1,15 +1,13 @@
 import { test, expect } from '@playwright/test';
 
-// اللوحة التفصيلية في الرئيسية مطوية افتراضيًا؛ هذه الاختبارات تتحقق من محتواها فتفتحها كما يفعل المستخدم مرة واحدة.
-test.beforeEach(async ({ context }) => {
-  await context.addInitScript(() => localStorage.setItem('nabd-al-injaz:ui:home-details-open', '1'));
-});
 
 
 test('السجلات الثلاثة تظهر في المتابعة ويمكن توثيق الاجتماع', async ({page}, info) => {
  const navigate = async (name:string) => {
   if(info.project.name==='phone') await page.getByRole('button',{name:/عرض الأقسام/}).click();
-  await page.getByRole('navigation',{name:info.project.name==='phone'?'أقسام الهاتف':'الأقسام الرئيسية'}).getByRole('button',{name,exact:true}).click();
+  const parent:Record<string,[string,string]>={'الزيارات المتبادلة':['الزيارات الإشرافية','المتبادلة'],'رفع المستوى التحصيلي':['الاختبارات والتحصيل','رفع المستوى التحصيلي']};
+  await page.getByRole('navigation',{name:info.project.name==='phone'?'أقسام الهاتف':'الأقسام الرئيسية'}).getByRole('button',{name:parent[name]?.[0]??name,exact:true}).click();
+  if(parent[name]) await page.getByRole('group',{name:'عرض '+parent[name][0]}).getByRole('button',{name:parent[name][1],exact:true}).click();
  };
  await page.goto('/');
  for(const [section,title] of [['الاجتماعات الدورية','اجتماع تخطيط'],['الزيارات المتبادلة','تبادل الخبرات'],['رفع المستوى التحصيلي','برنامج دعم التحصيل']]) {
@@ -30,11 +28,4 @@ test('السجلات الثلاثة تظهر في المتابعة ويمكن ت
  await evidence.getByLabel(/ملف الشاهد/).setInputFiles({name:'minutes.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-test')});
  await evidence.getByRole('button',{name:'حفظ الشاهد'}).click();
  await expect(evidence).toContainText('minutes.pdf');
- await navigate('الرئيسية');
- const agenda=page.getByRole('region',{name:'متابعة الأعمال الموحدة'});
- await agenda.getByText('لاحقًا',{exact:true}).click();
- await expect(agenda).toContainText('تبادل الخبرات');
- await expect(agenda).toContainText('برنامج دعم التحصيل');
- await agenda.getByText('المنجز',{exact:true}).click();
- await expect(agenda).toContainText('اجتماع تخطيط');
 });

@@ -26,16 +26,19 @@ test('approved imported activity appears in its section after reload', async ({ 
   await expect(page.getByLabel('قسم النشاط: الأنشطة، صف 2')).toHaveValue('الزيارات المتبادلة');
   await page.getByRole('button', { name: 'تحديد الكل' }).click();
   await page.getByRole('button', { name: /اعتماد 1 نشاط/ }).click();
-  await navigate('الزيارات المتبادلة');
+  await navigate('الزيارات الإشرافية');
+  await page.getByRole('group',{name:'عرض الزيارات الإشرافية'}).getByRole('button',{name:'المتبادلة',exact:true}).click();
   const section = page.getByRole('region', { name: 'سجل الزيارات المتبادلة' });
   await expect(section.getByText('الزيارات المتبادلة بين المعلمين', { exact: true })).toHaveCount(1);
   await page.reload();
-  await navigate('الزيارات المتبادلة');
+  await navigate('الزيارات الإشرافية');
+  await page.getByRole('group',{name:'عرض الزيارات الإشرافية'}).getByRole('button',{name:'المتبادلة',exact:true}).click();
   await expect(section.getByText('الزيارات المتبادلة بين المعلمين', { exact: true })).toHaveCount(1);
   await section.getByRole('button', { name: 'فتح الخطة' }).click();
   await expect(page.locator('.plan-activity-list')).toContainText('الزيارات المتبادلة بين المعلمين');
   await page.getByLabel('قسم النشاط: الزيارات المتبادلة بين المعلمين').selectOption('الإنماء المهني');
-  await navigate('الزيارات المتبادلة');
+  await navigate('الزيارات الإشرافية');
+  await page.getByRole('group',{name:'عرض الزيارات الإشرافية'}).getByRole('button',{name:'المتبادلة',exact:true}).click();
   await expect(section.getByText('الزيارات المتبادلة بين المعلمين', { exact: true })).toHaveCount(0);
   await navigate('الإنماء المهني');
   await expect(page.getByRole('region', { name: 'أنشطة الخطط: الإنماء المهني' })
@@ -58,7 +61,8 @@ test('opening a section activity selects its page in a long plan', async ({ page
   const phone = testInfo.project.name === 'phone';
   if (phone) await page.getByRole('button', { name: /عرض الأقسام/ }).click();
   await page.getByRole('navigation', { name: phone ? 'أقسام الهاتف' : 'الأقسام الرئيسية' })
-    .getByRole('button', { name: 'الزيارات المتبادلة', exact: true }).click();
+    .getByRole('button', { name: 'الزيارات الإشرافية', exact: true }).click();
+  await page.getByRole('group',{name:'عرض الزيارات الإشرافية'}).getByRole('button',{name:'المتبادلة',exact:true}).click();
   await page.getByRole('region', { name: 'سجل الزيارات المتبادلة' })
     .getByRole('button', { name: 'فتح الخطة' }).click();
   await expect(page.locator('.plan-activity-list')).toContainText('نشاط رقم 9');

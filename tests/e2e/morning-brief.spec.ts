@@ -92,7 +92,7 @@ test('موجز اليوم يعرض المتأخر والمستحق وطريقة 
 
 test('دليل الواجبات يعرض الواجبات الأربع والأربعين ويحفظ تعديل التكرار', async ({ page }) => {
   await page.goto('/');
-  await openSection(page, 'دليل الواجبات');
+  await page.getByRole('button', { name: 'دليل الواجبات الـ44 وطرق إنجازها' }).click();
   const guide = page.getByRole('region', { name: 'دليل الواجبات' });
   await expect(guide.locator('.duty-card')).toHaveCount(44);
   await guide.getByRole('searchbox', { name: 'بحث في الواجبات' }).fill('درجات');
@@ -128,7 +128,7 @@ test('ربط مهمة بواجب وإكمالها يغلق الواجب في م�
   await expect(duty.getByRole('button', { name: 'تم', exact: true })).toHaveCount(0);
 });
 
-test('الرئيسية تعرض الموجز وحده واللوحة التفصيلية مطوية وتتذكر الفتح ومع تذكير النسخة', async ({
+test('الرئيسية تعرض الموجز وحده مع تذكير النسخة', async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -153,14 +153,9 @@ test('الرئيسية تعرض الموجز وحده واللوحة التفص�
     );
   });
   await page.goto('/');
-  const details = page.locator('details.home-details');
-  await expect(details).not.toHaveAttribute('open', '');
+  await expect(page.locator('details.home-details')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'متابعة اليوم والأسبوع' })).toHaveCount(0);
   await expect(page.locator('.brief-tips')).toContainText('لم تُؤخذ نسخة احتياطية');
-  await details.locator('summary').click();
-  await expect(page.getByRole('heading', { name: 'متابعة اليوم والأسبوع' })).toBeVisible();
-  await page.reload();
-  await expect(page.getByRole('heading', { name: 'متابعة اليوم والأسبوع' })).toBeVisible();
 
   await page.locator('.app-backup-tools summary').click();
   const download = page.waitForEvent('download');

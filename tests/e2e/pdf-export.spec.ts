@@ -7,10 +7,14 @@ test('يُنشئ ملف PDF للتقرير دون فتح نافذة الطباع
   await page.evaluate(() => { window.print = () => { throw new Error('Unexpected print dialog'); }; });
   test.setTimeout(120000);
   for (const reportName of ['تقرير العمل والمتابعة', 'تقرير الزيارات الإشرافية', 'تقرير الخطط والمهام', 'تقرير الإنماء المهني', 'تقرير الاختبارات والتحصيل', 'تقرير الجداول والاحتياط']) {
-    await page.getByRole('button', { name: reportName, exact: true }).click();
+    const target = page.getByRole('button', { name: reportName, exact: true });
+    if (!(await target.isVisible())) await page.locator('.report-more > summary').click();
+    await target.click();
     await page.getByRole('button', { name: 'تصدير PDF' }).click();
     await expect(page.getByRole('link', { name: 'تنزيل ملف PDF' })).toBeVisible({ timeout: 30000 });
   }
+  await page.getByRole('button', { name: 'تقرير الجداول والاحتياط', exact: true }).click();
+  await page.locator('.report-more > summary').click();
   await page.getByRole('button', { name: 'تقرير العمل والمتابعة', exact: true }).click();
   await page.getByRole('button', { name: 'تصدير PDF' }).click();
   const link = page.getByRole('link', { name: 'تنزيل ملف PDF' });

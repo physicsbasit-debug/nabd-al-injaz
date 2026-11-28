@@ -48,7 +48,11 @@ function GeneralReport({tasks,plans}:Props){
  </section>;
 }
 
+const MAIN_REPORTS=[['semester','التقرير الفصلي حسب الواجبات'],['visits','تقرير الزيارات الإشرافية'],['cover','تقرير الجداول والاحتياط']] as const;
+const OTHER_REPORTS=[['general','تقرير العمل والمتابعة'],['plans','تقرير الخطط والمهام'],['professional','تقرير الإنماء المهني'],['assessment','تقرير الاختبارات والتحصيل']] as const;
+type ReportType=(typeof MAIN_REPORTS)[number][0]|(typeof OTHER_REPORTS)[number][0];
 export default function Reports(props:Props){
- const [type,setType]=useState<'semester'|'general'|'visits'|'plans'|'professional'|'assessment'|'cover'>('general');
- return <div className="reports-container"><div className="report-type" role="group" aria-label="نوع التقرير"><button type="button" aria-pressed={type==='semester'} onClick={()=>setType('semester')}>التقرير الفصلي حسب الواجبات</button><button type="button" aria-pressed={type==='general'} onClick={()=>setType('general')}>تقرير العمل والمتابعة</button><button type="button" aria-pressed={type==='visits'} onClick={()=>setType('visits')}>تقرير الزيارات الإشرافية</button><button type="button" aria-pressed={type==='plans'} onClick={()=>setType('plans')}>تقرير الخطط والمهام</button><button type="button" aria-pressed={type==='professional'} onClick={()=>setType('professional')}>تقرير الإنماء المهني</button><button type="button" aria-pressed={type==='assessment'} onClick={()=>setType('assessment')}>تقرير الاختبارات والتحصيل</button><button type="button" aria-pressed={type==='cover'} onClick={()=>setType('cover')}>تقرير الجداول والاحتياط</button></div>{type==='semester'?<SemesterReport {...props}/>:type==='general'?<GeneralReport {...props}/>:type==='visits'?<VisitReport/>:type==='plans'?<PlansReport {...props}/>:type==='professional'?<ProfessionalReport/>:type==='assessment'?<AssessmentReport plans={props.plans}/>:<CoverReport/>}</div>;
+ const [type,setType]=useState<ReportType>('semester');
+ const button=([id,label]:readonly [ReportType,string])=><button key={id} type="button" aria-pressed={type===id} onClick={()=>setType(id)}>{label}</button>;
+ return <div className="reports-container"><div className="report-type" role="group" aria-label="نوع التقرير">{MAIN_REPORTS.map(button)}<details className="report-more" open={OTHER_REPORTS.some(([id])=>id===type)||undefined}><summary>تقارير أخرى</summary>{OTHER_REPORTS.map(button)}</details></div>{type==='semester'?<SemesterReport {...props}/>:type==='general'?<GeneralReport {...props}/>:type==='visits'?<VisitReport/>:type==='plans'?<PlansReport {...props}/>:type==='professional'?<ProfessionalReport/>:type==='assessment'?<AssessmentReport plans={props.plans}/>:<CoverReport/>}</div>;
 }
