@@ -1,10 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { SCHEDULE_STORAGE_KEY } from '../../src/schedule-model';
 
-// اللوحة التفصيلية في الرئيسية مطوية افتراضيًا؛ هذه الاختبارات تتحقق من محتواها فتفتحها كما يفعل المستخدم مرة واحدة.
-test.beforeEach(async ({ context }) => {
-  await context.addInitScript(() => localStorage.setItem('nabd-al-injaz:ui:home-details-open', '1'));
-});
 
 
 async function dateOffset(page: Page, days: number) {
@@ -33,7 +29,7 @@ async function openTechnicalFollowup(page: Page, phone: boolean) {
     .click();
 }
 
-test('technical follow-up records bulletin entries and syncs the daily dashboard', async ({
+test('technical follow-up records bulletin entries and keeps them after reload', async ({
   page,
 }, testInfo) => {
   const phone = testInfo.project.name === 'phone';
@@ -65,12 +61,4 @@ test('technical follow-up records bulletin entries and syncs the daily dashboard
     .getByRole('button', { name: 'المتابعة الفنية' })
     .click();
   await expect(page.getByRole('heading', { name: 'الحركة والسرعة' })).toBeVisible();
-  if (phone) await page.getByRole('button', { name: /عرض الأقسام/ }).click();
-  await page
-    .getByRole('navigation', { name: phone ? 'أقسام الهاتف' : 'الأقسام الرئيسية' })
-    .getByRole('button', { name: 'الرئيسية' })
-    .click();
-  await expect(
-    page.getByRole('button', { name: /المتابعة الفنية/ }).filter({ hasText: 'قادم' }),
-  ).toContainText('0 موعده اليوم · 1 قادم');
 });

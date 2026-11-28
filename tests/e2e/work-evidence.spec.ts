@@ -9,7 +9,8 @@ test('توثيق المهمة يرتبط بسجلها ويُحفظ في النس
  await panel.getByLabel('إرفاق شاهد').setInputFiles({name:'task.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4 task')});
  await expect(panel.getByRole('status')).toContainText('حُفظ الشاهد');
  await page.getByRole('checkbox').check();
- await go('الإنجازات والشواهد');
+ await go('التقارير');
+  await page.getByRole('group',{name:'عرض التقارير'}).getByRole('button',{name:'الإنجازات والشواهد',exact:true}).click();
  const register=page.getByRole('region',{name:'سجل الإنجاز والشواهد'});
  await expect(register).toContainText('1 شاهد مرفق');
  await expect(register.getByRole('button',{name:'تنزيل الشاهد: task.pdf'})).toBeVisible();
@@ -23,7 +24,8 @@ test('توثيق المهمة يرتبط بسجلها ويُحفظ في النس
  page.once('dialog',d=>d.accept());await backup.locator('input[type=file]').setInputFiles({name:'legacy.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(legacy))});await expect(backup.getByRole('status')).toContainText('استُعيدت بيانات المنظومة');
  const incompatible={...legacy,localData:{...legacy.localData,'nabd-al-injaz:tasks:v1':'[]'}};
  page.once('dialog',d=>d.accept());await backup.locator('input[type=file]').setInputFiles({name:'old.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(incompatible))});await expect(backup.getByRole('status')).toContainText('لا تتضمن بعض الأعمال');
- await go('الإنجازات والشواهد');await expect(register.getByRole('button',{name:'تنزيل الشاهد: task.pdf'})).toBeVisible();
+ await go('التقارير');
+  await page.getByRole('group',{name:'عرض التقارير'}).getByRole('button',{name:'الإنجازات والشواهد',exact:true}).click();await expect(register.getByRole('button',{name:'تنزيل الشاهد: task.pdf'})).toBeVisible();
 });
 
 test('شاهد المتابعة الفنية يظهر في سجل الإنجاز',async({page},testInfo)=>{
@@ -33,5 +35,6 @@ test('شاهد المتابعة الفنية يظهر في سجل الإنجاز
  await go('المتابعة الفنية');
  const panel=page.locator('.work-evidence[aria-label="شواهد: متابعة الدروس"]');await panel.locator('summary').click();
  await panel.getByLabel('إرفاق شاهد').setInputFiles({name:'topic.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4 topic')});await expect(panel.getByRole('status')).toContainText('حُفظ الشاهد');
- await go('الإنجازات والشواهد');const register=page.getByRole('region',{name:'سجل الإنجاز والشواهد'});await expect(register.getByRole('button',{name:'تنزيل الشاهد: topic.pdf'})).toBeVisible();
+ await go('التقارير');
+  await page.getByRole('group',{name:'عرض التقارير'}).getByRole('button',{name:'الإنجازات والشواهد',exact:true}).click();const register=page.getByRole('region',{name:'سجل الإنجاز والشواهد'});await expect(register.getByRole('button',{name:'تنزيل الشاهد: topic.pdf'})).toBeVisible();
 });

@@ -1,9 +1,5 @@
 import { test, expect } from '@playwright/test';
 
-// اللوحة التفصيلية في الرئيسية مطوية افتراضيًا؛ هذه الاختبارات تتحقق من محتواها فتفتحها كما يفعل المستخدم مرة واحدة.
-test.beforeEach(async ({ context }) => {
-  await context.addInitScript(() => localStorage.setItem('nabd-al-injaz:ui:home-details-open', '1'));
-});
 
 
 test('backup includes evidence and restores plans without losing file bytes', async ({
@@ -60,6 +56,9 @@ test('backup includes evidence and restores plans without losing file bytes', as
   });
   await expect(page.getByText('استُعيدت الخطط والشواهد بنجاح.')).toBeVisible();
   await page.reload();
+  if (testInfo.project.name === 'phone') await page.getByRole('button', { name: /عرض الأقسام/ }).click();
+  await page.getByRole('navigation', { name: testInfo.project.name === 'phone' ? 'أقسام الهاتف' : 'الأقسام الرئيسية' }).getByRole('button', { name: 'الخطط والمهام' }).click();
+  await page.getByRole('button', { name: 'مكتبة الخطط', exact: true }).click();
   await page.getByRole('button', { name: /خطة النسخ الآمن/ }).click();
   await expect(page.getByLabel('قسم النشاط: نشاط شاهد')).toHaveValue('الإنماء المهني');
   await page.getByRole('button', { name: 'الشواهد والتوثيق' }).click();

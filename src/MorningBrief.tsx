@@ -278,6 +278,9 @@ export default function MorningBrief({ tasks, plans, navigate, onAddTask }: Prop
           <p className="brief-footnote">التكرار مقترح من بطاقة الوصف الوظيفي ويمكن تعديله من «دليل الواجبات».</p>
         </div>
       )}
+      <p className="brief-guide-link">
+        <button type="button" className="brief-secondary" onClick={() => navigate('دليل الواجبات')}>دليل الواجبات الـ44 وطرق إنجازها</button>
+      </p>
     </section>
   );
 }

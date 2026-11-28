@@ -4,26 +4,16 @@ import {
   ClipboardCheck,
   CalendarDays,
   GraduationCap,
-  Medal,
   FileText,
-  BookOpenCheck,
   Contact,
   ListChecks,
-  Library,
   BookOpen,
   Eye,
-  Handshake,
   MessagesSquare,
-  TrendingUp,
   Trophy,
 } from 'lucide-react';
 import TaskManager, { readTasks, STORAGE_KEY, type Task } from './TaskManager';
-import { toggleTaskCompletion } from './task-model';
-import ExecutiveDashboard from './ExecutiveDashboard';
-import DailySectionBoard from './DailySectionBoard';
-import UnifiedAgenda from './UnifiedAgenda';
 import MorningBrief from './MorningBrief';
-import HomeDetails from './HomeDetails';
 import DutyGuide from './DutyGuide';
 import TeacherProfiles from './TeacherProfiles';
 import ActivitiesInventory from './ActivitiesInventory';
@@ -31,7 +21,6 @@ import AchievementRegister from './AchievementRegister';
 import Reports from './Reports';
 import StorageRecovery from './StorageRecovery';
 import { inspectStartupStorage } from './storage-safety';
-import PlanOverview from './PlanOverview';
 import PlanLibrary from './PlanLibrary';
 import ScheduleManager from './ScheduleManager';
 import TechnicalFollowup from './TechnicalFollowup';
@@ -45,29 +34,29 @@ import { emptySupervisoryVisitForm, hasUnsavedVisitChanges, type SupervisoryVisi
 import { PLAN_DESTINATIONS, type PlanDestination } from './plan-routing';
 import { PLAN_STORAGE_KEY, readPlans, type Plan } from './plan-model';
 const NAV_GROUPS = [
-  ['اليوم والواجبات', [['الرئيسية', Activity], ['دليل الواجبات', BookOpenCheck]]],
+  ['اليوم', [['الرئيسية', Activity]]],
   [
     'المعلمون والإشراف',
     [
       ['ملفات المعلمين', Contact],
       ['الزيارات الإشرافية', Eye],
-      ['الزيارات المتبادلة', Handshake],
       ['الاجتماعات الدورية', MessagesSquare],
       ['الإنماء المهني', GraduationCap],
       ['المتابعة الفنية', BookOpen],
     ],
   ],
   ['الخطط والجداول', [['الخطط والمهام', ListChecks], ['الجداول والاحتياط', CalendarDays]]],
-  [
-    'الطلبة والتحصيل',
-    [
-      ['الاختبارات والتحصيل', ClipboardCheck],
-      ['رفع المستوى التحصيلي', TrendingUp],
-      ['الأنشطة والجرد', Trophy],
-    ],
-  ],
-  ['التوثيق والتقارير', [['الإنجازات والشواهد', Medal], ['التقارير', FileText]]],
+  ['الطلبة والتحصيل', [['الاختبارات والتحصيل', ClipboardCheck], ['الأنشطة والجرد', Trophy]]],
+  ['التوثيق', [['التقارير', FileText]]],
 ] as const;
+/** أقسام فرعية تظهر كأزرار داخل قسمها الرئيسي بدل القائمة الجانبية. */
+const SUBTABS: Record<string, Array<[string, string]>> = {
+  'الخطط والمهام': [['الخطط والمهام', 'المهام'], ['مكتبة الخطط', 'مكتبة الخطط']],
+  'الزيارات الإشرافية': [['الزيارات الإشرافية', 'الإشرافية'], ['الزيارات المتبادلة', 'المتبادلة']],
+  'الاختبارات والتحصيل': [['الاختبارات والتحصيل', 'الاختبارات'], ['رفع المستوى التحصيلي', 'رفع المستوى التحصيلي']],
+  'التقارير': [['التقارير', 'التقارير'], ['الإنجازات والشواهد', 'الإنجازات والشواهد']],
+};
+const parentOf = (tab: string) => Object.keys(SUBTABS).find((k) => SUBTABS[k].some(([id]) => id === tab)) ?? tab;
 export default function App() {
   const [issues] = useState(inspectStartupStorage);
   return issues.length ? <StorageRecovery issues={issues} /> : <Workspace />;
@@ -107,14 +96,12 @@ function Workspace() {
     window.addEventListener('storage', syncPlans);
     return () => window.removeEventListener('storage', syncPlans);
   }, []);
-  const done = tasks.filter((t) => t.done).length;
-  const navSection = tab === 'مكتبة الخطط' ? 'الخطط والمهام' : tab;
-  const plansTabs = (
-    <div className="plans-subtabs" role="group" aria-label="عرض الخطط والمهام">
-      {(['الخطط والمهام', 'مكتبة الخطط'] as const).map((t) => (
-        <button key={t} type="button" aria-pressed={tab === t} className={tab === t ? 'active' : ''} onClick={() => setTab(t)}>
-          {t === 'الخطط والمهام' ? <ListChecks size={16} aria-hidden="true" /> : <Library size={16} aria-hidden="true" />}
-          {t === 'الخطط والمهام' ? 'المهام' : 'مكتبة الخطط'}
+  const navSection = parentOf(tab);
+  const subtabs = SUBTABS[navSection] && (
+    <div className="plans-subtabs" role="group" aria-label={'عرض ' + navSection}>
+      {SUBTABS[navSection].map(([id, label]) => (
+        <button key={id} type="button" aria-pressed={tab === id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>
+          {label}
         </button>
       ))}
     </div>
@@ -190,63 +177,15 @@ function Workspace() {
       </aside>
       <main>
         <header>
-          <div>
-            <small>مركز القيادة التربوية</small>
-            <h1>{tab}</h1>
-            <p>متابعة دقيقة، وإنجاز موثّق</p>
-          </div>
-          <span className="tag">نسخة محلية تجريبية</span>
+          <h1>{tab}</h1>
         </header>
+        {subtabs}
         {tab === 'الرئيسية' ? (
           <>
             <MorningBrief tasks={tasks} plans={plans} onAddTask={(task) => setTasks((old) => [task, ...old])} navigate={(section, planId, activityId) => {
               if (planId) { setSelectedPlanId(planId); setFocusedActivityId(activityId ?? null); setPlanCreateRequested(false); }
               setTab(section); setMobileMenuOpen(false);
             }} />
-            <HomeDetails>
-            <UnifiedAgenda tasks={tasks} plans={plans} navigate={(section, planId, activityId) => {
-              if (planId) { setSelectedPlanId(planId); setFocusedActivityId(activityId ?? null); setPlanCreateRequested(false); }
-              setTab(section); setMobileMenuOpen(false);
-            }} />
-            <DailySectionBoard
-              tasks={tasks}
-              plans={plans}
-              onNavigate={(section) => {
-                setTab(section);
-                setMobileMenuOpen(false);
-              }}
-            />
-            <PlanOverview
-              plans={plans}
-              onOpen={(id) => {
-                setSelectedPlanId(id);
-                setPlanCreateRequested(false);
-                setTab('مكتبة الخطط');
-              }}
-              onAdd={() => {
-                setSelectedPlanId(null);
-                setPlanCreateRequested(true);
-                setTab('مكتبة الخطط');
-              }}
-            />
-            <details className="home-extra"><summary>مؤشرات المهام وتفاصيلها</summary><ExecutiveDashboard
-              tasks={tasks}
-              completedCount={done}
-              plans={plans}
-              onOpenPlan={(id) => {
-                setSelectedPlanId(id);
-                setPlanCreateRequested(false);
-                setTab('مكتبة الخطط');
-              }}
-              onNavigate={() => {
-                setTab('الخطط والمهام');
-                setMobileMenuOpen(false);
-              }}
-              onToggleTask={(id) =>
-                setTasks((old) => old.map((x) => (x.id === id ? toggleTaskCompletion(x) : x)))
-              }
-            /></details>
-            </HomeDetails>
             <AppBackupTools plans={plans} setPlans={setPlans} setTasks={setTasks} />
           </>
         ) : tab === 'التقارير' ? (
@@ -257,7 +196,7 @@ function Workspace() {
             setTab(section); setMobileMenuOpen(false);
           }} />
         ) : tab === 'مكتبة الخطط' ? (
-          <>{plansTabs}<PlanLibrary
+          <PlanLibrary
             plans={plans}
             setPlans={setPlans}
             selectedId={selectedPlanId}
@@ -266,9 +205,9 @@ function Workspace() {
             onCreateHandled={() => setPlanCreateRequested(false)}
             focusedActivityId={focusedActivityId}
             onFocusHandled={() => setFocusedActivityId(null)}
-          /></>
+          />
         ) : tab === 'الخطط والمهام' ? (
-          <>{plansTabs}<TaskManager tasks={tasks} setTasks={setTasks} /></>
+          <TaskManager tasks={tasks} setTasks={setTasks} />
         ) : tab === 'الجداول والاحتياط' ? (
           <ScheduleManager />
         ) : tab === 'المتابعة الفنية' ? (

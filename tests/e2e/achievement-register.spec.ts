@@ -7,7 +7,8 @@ test('سجل الإنجاز يصفي السجلات ويفتح نشاط الخط
   });
   await page.goto('/');
   if (testInfo.project.name === 'phone') await page.getByRole('button', {name:/عرض الأقسام/}).click();
-  await page.getByRole('navigation', {name:testInfo.project.name==='phone'?'أقسام الهاتف':'الأقسام الرئيسية'}).getByRole('button', {name:'الإنجازات والشواهد',exact:true}).click();
+  await page.getByRole('navigation', {name:testInfo.project.name==='phone'?'أقسام الهاتف':'الأقسام الرئيسية'}).getByRole('button', {name:'التقارير',exact:true}).click();
+  await page.getByRole('group',{name:'عرض التقارير'}).getByRole('button',{name:'الإنجازات والشواهد',exact:true}).click();
   const register=page.getByRole('region',{name:'سجل الإنجاز والشواهد'});
   await expect(register).toContainText('مهمة سابقة');
   await expect(register).toContainText('تاريخ الإنجاز: غير مسجل');
@@ -39,7 +40,8 @@ test('شاهد النشاط المكتمل يظهر ويمكن تنزيله من
   await expect(page.getByText('1 شاهد محفوظ')).toBeVisible();
   await page.getByRole('button',{name:'إغلاق',exact:true}).click();
   await page.getByLabel('حالة النشاط: نشاط موثق').selectOption('completed');
-  await go('الإنجازات والشواهد');
+  await go('التقارير');
+  await page.getByRole('group',{name:'عرض التقارير'}).getByRole('button',{name:'الإنجازات والشواهد',exact:true}).click();
   const register=page.getByRole('region',{name:'سجل الإنجاز والشواهد'});
   await expect(register).toContainText('1 شاهد مرفق');
   const downloaded=page.waitForEvent('download');

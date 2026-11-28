@@ -12,11 +12,10 @@ test('Arabic RTL document', () => {
   assert.match(html, /dir="rtl"/);
 });
 
-test('dashboard and task manager share the same task state', () => {
+test('morning brief and task manager share the same task state', () => {
   assert.match(app, /useState<Task\[\]>\(readTasks\)/);
   assert.match(app, /<TaskManager\s+tasks=\{tasks\}\s+setTasks=\{setTasks\}/);
-  assert.match(app, /<ExecutiveDashboard\s+tasks=\{tasks\}/);
-  assert.match(app, /tasks\.filter\(\(?t\)?\s*=>\s*t\.done\)/);
+  assert.match(app, /<MorningBrief\s+tasks=\{tasks\}/);
 });
 
 test('real task editor and local persistence are implemented', () => {
