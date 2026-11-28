@@ -10,6 +10,7 @@ import { readDecisionStore, setDecisionDone, writeDecisionStore, type MeetingDec
 import { buildRoutine, markRoutine, readRoutineStore, unmarkRoutine, writeRoutineStore, type RoutineItem } from './duty-routine';
 import { BACKUP_REMINDER_DAYS, daysSinceBackup } from './backup-reminder';
 import QuickCapture from './QuickCapture';
+import { backupToDrive, isDriveLinked } from './drive-auth';
 import './morning-brief.css';
 
 type Props = { tasks: Task[]; plans: Plan[]; navigate: (section: string, planId?: string, activityId?: string) => void; onAddTask?: (task: Task) => void };
@@ -46,6 +47,7 @@ export default function MorningBrief({ tasks, plans, navigate, onAddTask }: Prop
   const [view, setView] = useState<View>('today');
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [capturing, setCapturing] = useState(false);
+  const [driveState, setDriveState] = useState<'' | 'busy' | 'done' | string>('');
   const [captured, setCaptured] = useState('');
   const [, setRefresh] = useState(0);
   const routine = buildRoutine(today, store, dutyRecords);
@@ -104,7 +106,9 @@ export default function MorningBrief({ tasks, plans, navigate, onAddTask }: Prop
   const tips: string[] = [];
   const backupAge = daysSinceBackup();
   const hasData = tasks.length > 0 || plans.length > 0 || routineDone.length > 0;
-  if (hasData && (backupAge === null || backupAge >= BACKUP_REMINDER_DAYS))
+  const backupDue = hasData && (backupAge === null || backupAge >= BACKUP_REMINDER_DAYS);
+  const driveLinked = isDriveLinked();
+  if (backupDue && !driveLinked)
     tips.push(
       backupAge === null
         ? 'لم تُؤخذ نسخة احتياطية من هذا المتصفح بعد. بياناتك محفوظة هنا فقط؛ نزّل نسخة كاملة من أسفل الرئيسية.'
@@ -219,6 +223,17 @@ export default function MorningBrief({ tasks, plans, navigate, onAddTask }: Prop
         </div>
         <div className="brief-panel brief-tips">
           <h3>أفكار توفر جهدك</h3>
+          {backupDue && driveLinked && (
+            <p className="brief-drive">
+              {backupAge === null ? 'لم تُحفظ نسخة من هذا المتصفح بعد.' : `آخر نسخة قبل ${backupAge} يومًا.`}{' '}
+              <button type="button" className="brief-primary" disabled={driveState === 'busy'} onClick={() => {
+                setDriveState('busy');
+                backupToDrive(plans).then(() => setDriveState('done'), (e: unknown) => setDriveState(e instanceof Error ? e.message : 'تعذر الحفظ.'));
+              }}>{driveState === 'busy' ? 'جارٍ الحفظ…' : 'احفظ على Drive الآن'}</button>
+            </p>
+          )}
+          {driveState === 'done' && <p role="status" className="brief-drive">حُفظت نسخة على Google Drive.</p>}
+          {driveState && driveState !== 'busy' && driveState !== 'done' && <p role="status" className="brief-drive">{driveState}</p>}
           <ul>{tips.slice(0, 3).map((t) => <li key={t}>{t}</li>)}</ul>
         </div>
       </div>
