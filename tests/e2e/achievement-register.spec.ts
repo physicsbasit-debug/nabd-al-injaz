@@ -25,7 +25,8 @@ test('شاهد النشاط المكتمل يظهر ويمكن تنزيله من
     if(testInfo.project.name==='phone') await page.getByRole('button',{name:/عرض الأقسام/}).click();
     await page.getByRole('navigation',{name:testInfo.project.name==='phone'?'أقسام الهاتف':'الأقسام الرئيسية'}).getByRole('button',{name,exact:true}).click();
   };
-  await go('مكتبة الخطط');
+  await go('الخطط والمهام');
+  await page.getByRole('button', { name: 'مكتبة الخطط', exact: true }).click();
   await page.getByRole('button',{name:'إضافة خطة',exact:true}).click();
   await page.getByLabel('اسم الخطة *').fill('خطة موثقة');
   await page.getByRole('button',{name:'حفظ الخطة'}).click();

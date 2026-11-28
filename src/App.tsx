@@ -57,7 +57,7 @@ const NAV_GROUPS = [
       ['المتابعة الفنية', BookOpen],
     ],
   ],
-  ['الخطط والجداول', [['الخطط والمهام', ListChecks], ['مكتبة الخطط', Library], ['الجداول والاحتياط', CalendarDays]]],
+  ['الخطط والجداول', [['الخطط والمهام', ListChecks], ['الجداول والاحتياط', CalendarDays]]],
   [
     'الطلبة والتحصيل',
     [
@@ -108,6 +108,17 @@ function Workspace() {
     return () => window.removeEventListener('storage', syncPlans);
   }, []);
   const done = tasks.filter((t) => t.done).length;
+  const navSection = tab === 'مكتبة الخطط' ? 'الخطط والمهام' : tab;
+  const plansTabs = (
+    <div className="plans-subtabs" role="group" aria-label="عرض الخطط والمهام">
+      {(['الخطط والمهام', 'مكتبة الخطط'] as const).map((t) => (
+        <button key={t} type="button" aria-pressed={tab === t} className={tab === t ? 'active' : ''} onClick={() => setTab(t)}>
+          {t === 'الخطط والمهام' ? <ListChecks size={16} aria-hidden="true" /> : <Library size={16} aria-hidden="true" />}
+          {t === 'الخطط والمهام' ? 'المهام' : 'مكتبة الخطط'}
+        </button>
+      ))}
+    </div>
+  );
 
   return (
     <div className="layout">
@@ -122,8 +133,8 @@ function Workspace() {
               <p className="nav-group-label">{group}</p>
               {items.map(([s, Icon]) => (
                 <button
-                  className={tab === s ? 'active' : ''}
-                  aria-current={tab === s ? 'page' : undefined}
+                  className={navSection === s ? 'active' : ''}
+                  aria-current={navSection === s ? 'page' : undefined}
                   key={s}
                   onClick={() => setTab(s)}
                 >
@@ -145,7 +156,7 @@ function Workspace() {
               if (event.key === 'Escape') setMobileMenuOpen(false);
             }}
           >
-            <span className="mobile-current-section">{tab}</span>
+            <span className="mobile-current-section">{navSection}</span>
             <span className="mobile-menu-label">
               {mobileMenuOpen ? 'إغلاق الأقسام' : 'عرض الأقسام'}{' '}
               <span aria-hidden="true">{mobileMenuOpen ? '⌃' : '⌄'}</span>
@@ -160,8 +171,8 @@ function Workspace() {
                     <button
                       key={s}
                       type="button"
-                      className={tab === s ? 'active' : ''}
-                      aria-current={tab === s ? 'page' : undefined}
+                      className={navSection === s ? 'active' : ''}
+                      aria-current={navSection === s ? 'page' : undefined}
                       onClick={() => {
                         setTab(s);
                         setMobileMenuOpen(false);
@@ -246,7 +257,7 @@ function Workspace() {
             setTab(section); setMobileMenuOpen(false);
           }} />
         ) : tab === 'مكتبة الخطط' ? (
-          <PlanLibrary
+          <>{plansTabs}<PlanLibrary
             plans={plans}
             setPlans={setPlans}
             selectedId={selectedPlanId}
@@ -255,9 +266,9 @@ function Workspace() {
             onCreateHandled={() => setPlanCreateRequested(false)}
             focusedActivityId={focusedActivityId}
             onFocusHandled={() => setFocusedActivityId(null)}
-          />
+          /></>
         ) : tab === 'الخطط والمهام' ? (
-          <TaskManager tasks={tasks} setTasks={setTasks} />
+          <>{plansTabs}<TaskManager tasks={tasks} setTasks={setTasks} /></>
         ) : tab === 'الجداول والاحتياط' ? (
           <ScheduleManager />
         ) : tab === 'المتابعة الفنية' ? (

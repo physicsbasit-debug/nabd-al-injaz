@@ -16,8 +16,9 @@ test('backup includes evidence and restores plans without losing file bytes', as
     .getByRole('navigation', {
       name: testInfo.project.name === 'phone' ? 'أقسام الهاتف' : 'الأقسام الرئيسية',
     })
-    .getByRole('button', { name: 'مكتبة الخطط' })
+    .getByRole('button', { name: 'الخطط والمهام' })
     .click();
+  await page.getByRole('button', { name: 'مكتبة الخطط', exact: true }).click();
   await page.screenshot({ path: 'test-results/backup-tools-' + testInfo.project.name + '.png', fullPage: true });
   await page.getByRole('button', { name: 'إضافة خطة', exact: true }).click();
   await page.getByRole('textbox', { name: 'اسم الخطة *' }).fill('خطة النسخ الآمن');

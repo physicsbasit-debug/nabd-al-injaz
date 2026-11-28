@@ -13,7 +13,8 @@ test('approved imported activity appears in its section after reload', async ({ 
   sheet.addRow(['النشاط']);
   sheet.addRow(['الزيارات المتبادلة بين المعلمين']);
   await page.goto('/');
-  await navigate('مكتبة الخطط');
+  await navigate('الخطط والمهام');
+  await page.getByRole('button', { name: 'مكتبة الخطط', exact: true }).click();
   await page.getByRole('button', { name: 'إضافة خطة', exact: true }).click();
   await page.getByRole('textbox', { name: 'اسم الخطة *' }).fill('خطة المدرسة');
   await page.getByRole('button', { name: 'حفظ الخطة' }).click();
