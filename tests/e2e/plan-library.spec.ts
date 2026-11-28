@@ -48,3 +48,19 @@ test('empty plans show no fabricated completion and remain separate from tasks',
   await page.getByText('مؤشرات المهام وتفاصيلها').click();
   await expect(page.getByRole('region', { name: 'مؤشرات المهام' })).toBeVisible();
 });
+
+test('الخطط والمهام قسم واحد يتنقل بين المهام ومكتبة الخطط', async ({ page }, testInfo) => {
+  const phone = testInfo.project.name === 'phone';
+  await page.goto('/');
+  if (phone) await page.getByRole('button', { name: /عرض الأقسام/ }).click();
+  const nav = page.getByRole('navigation', { name: phone ? 'أقسام الهاتف' : 'الأقسام الرئيسية' });
+  await expect(nav.getByRole('button', { name: 'مكتبة الخطط', exact: true })).toHaveCount(0);
+  await nav.getByRole('button', { name: 'الخطط والمهام', exact: true }).click();
+  const tabs = page.getByRole('group', { name: 'عرض الخطط والمهام' });
+  await expect(tabs.getByRole('button', { name: 'المهام' })).toHaveAttribute('aria-pressed', 'true');
+  await tabs.getByRole('button', { name: 'مكتبة الخطط' }).click();
+  await expect(page.getByRole('heading', { name: 'مكتبة الخطط', level: 1 })).toBeVisible();
+  await expect(tabs.getByRole('button', { name: 'مكتبة الخطط' })).toHaveAttribute('aria-pressed', 'true');
+  if (phone) await expect(page.locator('.mobile-current-section')).toHaveText('الخطط والمهام');
+  else await expect(nav.getByRole('button', { name: 'الخطط والمهام', exact: true })).toHaveAttribute('aria-current', 'page');
+});

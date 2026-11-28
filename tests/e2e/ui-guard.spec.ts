@@ -56,8 +56,9 @@ async function openSection(page: Page, device: string, name: string) {
   if (device === 'phone') await page.getByRole('button', { name: /عرض الأقسام/ }).click();
   await page
     .getByRole('navigation', { name: device === 'phone' ? 'أقسام الهاتف' : 'الأقسام الرئيسية' })
-    .getByRole('button', { name })
+    .getByRole('button', { name: name === 'مكتبة الخطط' ? 'الخطط والمهام' : name })
     .click();
+  if (name === 'مكتبة الخطط') await page.getByRole('button', { name, exact: true }).click();
 }
 test('UI guard: dashboard, plan library, tasks have unique hierarchical headings, no overflow and accessible content', async ({
   page,

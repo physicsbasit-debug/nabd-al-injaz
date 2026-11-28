@@ -18,8 +18,9 @@ test('file import previews Excel rows and requires explicit approval', async ({
     .getByRole('navigation', {
       name: testInfo.project.name === 'phone' ? 'أقسام الهاتف' : 'الأقسام الرئيسية',
     })
-    .getByRole('button', { name: 'مكتبة الخطط' })
+    .getByRole('button', { name: 'الخطط والمهام' })
     .click();
+  await page.getByRole('button', { name: 'مكتبة الخطط', exact: true }).click();
   await page.getByRole('button', { name: 'إضافة خطة', exact: true }).click();
   await page.getByRole('textbox', { name: 'اسم الخطة *' }).fill('خطة مستوردة');
   await page.getByRole('button', { name: 'حفظ الخطة' }).click();
@@ -52,8 +53,9 @@ test('file import previews Excel rows and requires explicit approval', async ({
     .getByRole('navigation', {
       name: testInfo.project.name === 'phone' ? 'أقسام الهاتف' : 'الأقسام الرئيسية',
     })
-    .getByRole('button', { name: 'مكتبة الخطط' })
+    .getByRole('button', { name: 'الخطط والمهام' })
     .click();
+  await page.getByRole('button', { name: 'مكتبة الخطط', exact: true }).click();
   await page.getByRole('button', { name: /خطة مستوردة/ }).click();
   await expect(page.locator('.plan-activity-list')).toContainText('زيارة صفية تجريبية');
 });
@@ -84,8 +86,9 @@ test('Word document extracts preview without auto-approval', async ({ page }, te
     .getByRole('navigation', {
       name: testInfo.project.name === 'phone' ? 'أقسام الهاتف' : 'الأقسام الرئيسية',
     })
-    .getByRole('button', { name: 'مكتبة الخطط' })
+    .getByRole('button', { name: 'الخطط والمهام' })
     .click();
+  await page.getByRole('button', { name: 'مكتبة الخطط', exact: true }).click();
   await page.getByRole('button', { name: 'إضافة خطة', exact: true }).click();
   await page.getByRole('textbox', { name: 'اسم الخطة *' }).fill('خطة Word');
   await page.getByRole('button', { name: 'حفظ الخطة' }).click();
@@ -112,8 +115,9 @@ test('PDF extracts selectable text and does not auto-approve', async ({ page }, 
     .getByRole('navigation', {
       name: testInfo.project.name === 'phone' ? 'أقسام الهاتف' : 'الأقسام الرئيسية',
     })
-    .getByRole('button', { name: 'مكتبة الخطط' })
+    .getByRole('button', { name: 'الخطط والمهام' })
     .click();
+  await page.getByRole('button', { name: 'مكتبة الخطط', exact: true }).click();
   await page.getByRole('button', { name: 'إضافة خطة', exact: true }).click();
   await page.getByRole('textbox', { name: 'اسم الخطة *' }).fill('خطة PDF');
   await page.getByRole('button', { name: 'حفظ الخطة' }).click();
@@ -133,8 +137,9 @@ test('desktop sidebar stretches with content and review remains within viewport'
   await page.goto('/');
   await page
     .getByRole('navigation', { name: 'الأقسام الرئيسية' })
-    .getByRole('button', { name: 'مكتبة الخطط' })
+    .getByRole('button', { name: 'الخطط والمهام' })
     .click();
+  await page.getByRole('button', { name: 'مكتبة الخطط', exact: true }).click();
   await page.getByRole('button', { name: 'إضافة خطة', exact: true }).click();
   await page.getByRole('textbox', { name: 'اسم الخطة *' }).fill('خطة اختبار التوازن');
   await page.getByRole('button', { name: 'حفظ الخطة' }).click();

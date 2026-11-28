@@ -9,8 +9,9 @@ test('evidence stays attached after reload and never auto-completes activity', a
     .getByRole('navigation', {
       name: testInfo.project.name === 'phone' ? 'أقسام الهاتف' : 'الأقسام الرئيسية',
     })
-    .getByRole('button', { name: 'مكتبة الخطط' })
+    .getByRole('button', { name: 'الخطط والمهام' })
     .click();
+  await page.getByRole('button', { name: 'مكتبة الخطط', exact: true }).click();
   await page.getByRole('button', { name: 'إضافة خطة', exact: true }).click();
   await page.getByRole('textbox', { name: 'اسم الخطة *' }).fill('خطة الشواهد التجريبية');
   await page.getByRole('button', { name: 'حفظ الخطة' }).click();
@@ -40,8 +41,9 @@ test('evidence stays attached after reload and never auto-completes activity', a
     .getByRole('navigation', {
       name: testInfo.project.name === 'phone' ? 'أقسام الهاتف' : 'الأقسام الرئيسية',
     })
-    .getByRole('button', { name: 'مكتبة الخطط' })
+    .getByRole('button', { name: 'الخطط والمهام' })
     .click();
+  await page.getByRole('button', { name: 'مكتبة الخطط', exact: true }).click();
   await page.getByRole('button', { name: /خطة الشواهد التجريبية/ }).click();
   await page.getByRole('button', { name: 'الشواهد والتوثيق' }).click();
   await expect(page.getByText('evidence.pdf')).toBeVisible();
@@ -65,8 +67,9 @@ test('plan deletion removes only its own evidence and preserves other plans', as
     .getByRole('navigation', {
       name: testInfo.project.name === 'phone' ? 'أقسام الهاتف' : 'الأقسام الرئيسية',
     })
-    .getByRole('button', { name: 'مكتبة الخطط' })
+    .getByRole('button', { name: 'الخطط والمهام' })
     .click();
+  await page.getByRole('button', { name: 'مكتبة الخطط', exact: true }).click();
   for (const name of ['خطة أولى', 'خطة ثانية']) {
     await page.getByRole('button', { name: 'إضافة خطة', exact: true }).click();
     await page.getByRole('textbox', { name: 'اسم الخطة *' }).fill(name);
